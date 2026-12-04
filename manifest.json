@@ -1,0 +1,38 @@
+{
+  "name": "முருகேசன் ஜோதிடம் — இலவச ஜாதகம் & ஆலோசனை",
+  "short_name": "முருகேசன் ஜாதகம்",
+  "description": "இலவச ராசி, நட்சத்திரம், லக்னம், ராசி/நவாம்ச கட்டம், பொதுப் பலன் மற்றும் பாரம்பரிய வள்ளுவர் குல ஜோதிட நேரடி ஆலோசனை.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2d050d",
+  "theme_color": "#5c0b1b",
+  "lang": "ta",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-round-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-round-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
