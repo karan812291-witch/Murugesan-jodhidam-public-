@@ -1,0 +1,55 @@
+name: Auto Create Public App Release
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - 'index.html'
+      - 'sw.js'
+      - 'manifest.json'
+      - '.github/workflows/auto-release.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  auto-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract version and create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          COMMIT_MSG=$(git log -1 --pretty=%s)
+          VERSION=$(python3 - "$COMMIT_MSG" << 'PY'
+          import os, re, sys
+          msg = sys.argv[1] if len(sys.argv) > 1 else ""
+          m = re.search(r'(v\d+\.\d+(?:\.\d+)?)', msg)
+          if m:
+              print(m.group(1))
+              sys.exit(0)
+          if os.path.exists("sw.js"):
+              txt = open("sw.js", encoding="utf-8", errors="ignore").read()
+              m = re.search(r'public-(v\d+\.\d+(?:\.\d+)?)', txt)
+              if m:
+                  print(m.group(1))
+                  sys.exit(0)
+          PY
+          )
+
+          if [ -z "$VERSION" ]; then
+            exit 0
+          fi
+
+          if gh release view "$VERSION" >/dev/null 2>&1; then
+            exit 0
+          fi
+
+          gh release create "$VERSION" \
+            --title "$VERSION - $COMMIT_MSG" \
+            --notes "Automatic release for Murugesan Jodhidam Public App **$VERSION**."
