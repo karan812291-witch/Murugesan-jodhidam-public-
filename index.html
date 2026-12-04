@@ -1359,6 +1359,54 @@
   }
 </style>
 
+
+<style id="mjBigLogoVisibilityCss">
+  @media screen {
+    /* Bold, clearly visible Splash Screen Logo */
+    .mj-sp-ring-wrap {
+      width: 164px !important;
+      height: 164px !important;
+      margin-bottom: 24px !important;
+    }
+    .mj-sp-logo {
+      width: 150px !important;
+      height: 150px !important;
+      border-width: 3px !important;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45) !important;
+    }
+    /* Larger, crisp Top Header Brand Logo */
+    body > header .mj-brand-logo-wrap {
+      width: 68px !important;
+      height: 68px !important;
+      padding: 2px !important;
+      border-width: 2.5px !important;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35) !important;
+    }
+    @media (min-width: 640px) {
+      body > header .mj-brand-logo-wrap {
+        width: 80px !important;
+        height: 80px !important;
+      }
+    }
+    body > header .mj-brand-logo-wrap img {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+    }
+    /* Larger Login & Hub Brand Logo */
+    #friendOtpLockModal .mj-login-logo-wrap {
+      width: 118px !important;
+      height: 118px !important;
+      padding: 3px !important;
+    }
+    #mjServiceLockOverlay img[src*="icon-"],
+    #mjServiceLockOverlay img[src^="data:image"] {
+      min-width: 96px;
+      min-height: 96px;
+    }
+  }
+</style>
+
 </head>
 <body class="min-h-screen flex flex-col">
   <div id="mjProSplash" class="no-print" aria-hidden="true">
@@ -28240,6 +28288,7 @@ const PAAMBU_PDF_EXACT_YEAR_META = {"2011":{"tamilYearName":"கர","gregorianS
 <div id="mjRoleGateOverlay" class="no-print fixed inset-0 z-[100250] hidden bg-gradient-to-br from-[#24040a] via-[#4a0b19] to-[#1a0308] overflow-y-auto flex items-center justify-center p-4">
   <div class="w-full max-w-md rounded-3xl bg-[#fffdf9] border-2 border-amber-400 shadow-2xl overflow-hidden my-auto">
     <div class="px-5 py-4 bg-gradient-to-r from-[#2d050d] via-[#5c0b1b] to-[#2d050d] text-center space-y-1">
+      <img src="./icon-512.png" alt="முருகேசன் ஜோதிடம்" class="w-28 h-28 mx-auto mb-2 rounded-full border-2 border-amber-300 shadow-xl object-cover" />
       <div class="text-xs font-black text-amber-300 tracking-wide">🕉️ பாரம்பரிய வள்ளுவர் குல ஜோதிடம்</div>
       <h2 class="text-xl font-black text-white">முருகேசன் ஜோதிடம்</h2>
       <p class="text-[11px] font-semibold text-amber-100/90">தொடர உங்கள் பிரிவைத் தேர்வு செய்யவும்</p>
@@ -28311,9 +28360,12 @@ const PAAMBU_PDF_EXACT_YEAR_META = {"2011":{"tamilYearName":"கர","gregorianS
 <!-- 🙏 v27.68: Dedicated Clean General Public Screen (Free Chart Preview + Consulting Funnel) -->
 <div id="mjPublicAppShell" class="no-print fixed inset-0 z-[100220] hidden bg-[#f6f2eb] overflow-y-auto">
   <div class="sticky top-0 z-20 px-4 py-3 bg-gradient-to-r from-[#2d050d] via-[#5c0b1b] to-[#2d050d] text-amber-50 border-b-2 border-amber-400 shadow-md flex items-center justify-between gap-2">
-    <div>
-      <div class="text-sm sm:text-base font-black text-amber-300 leading-tight">🕉️ முருகேசன் ஜோதிடம்</div>
-      <div class="text-[10px] font-bold text-amber-100/90">பாரம்பரிய வள்ளுவர் குல ஜோதிடர் • இலவச ஜாதகப் பார்வை</div>
+    <div class="flex items-center gap-3">
+      <img src="./icon-512.png" alt="முருகேசன் ஜோதிடம்" class="w-16 h-16 rounded-full border-2 border-amber-300 shadow-lg object-cover shrink-0" />
+      <div>
+        <div class="text-base sm:text-lg font-black text-amber-300 leading-tight">முருகேசன் ஜோதிடம்</div>
+        <div class="text-[11px] font-bold text-amber-100/95">பாரம்பரிய வள்ளுவர் குல ஜோதிடர் • இலவச ஜாதகப் பார்வை</div>
+      </div>
     </div>
     <button type="button" onclick="window.mjSwitchRoleFromPublic()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-amber-200 border border-amber-300/50 text-[11px] font-black cursor-pointer">🔮 ஜோதிடர் பதிப்பு</button>
   </div>
