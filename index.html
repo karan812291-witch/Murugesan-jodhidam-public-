@@ -1407,6 +1407,48 @@
   }
 </style>
 
+
+  <style id="mjFigmaV2779Style">
+    @media screen {
+      html, body {
+        max-width: 100vw !important;
+        overflow-x: hidden !important;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+      /* Crisp Figma-level Elevation & Touch Ergonomics (Screen Only — Zero Print Impact) */
+      button, a, [role="button"] {
+        transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, opacity 0.14s ease;
+      }
+      button:active:not(:disabled), [role="button"]:active {
+        transform: scale(0.975);
+      }
+      input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+      select, textarea {
+        font-size: max(15px, 1em);
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+      input:focus, select:focus, textarea:focus {
+        outline: none !important;
+        box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.32) !important;
+      }
+      /* Glassmorphic Bottom Nav & Modals */
+      #mjBottomNav, nav.fixed.bottom-0, .mj-bottom-nav {
+        backdrop-filter: blur(14px) saturate(160%) !important;
+        -webkit-backdrop-filter: blur(14px) saturate(160%) !important;
+        box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08) !important;
+      }
+      /* Clean Card Polish without touching A4 print pages */
+      .rounded-2xl:not(.a4-page), .rounded-3xl:not(.a4-page) {
+        box-shadow: 0 4px 18px rgba(15, 23, 42, 0.055), 0 1px 3px rgba(15, 23, 42, 0.03);
+      }
+      /* Zero horizontal bleed on narrow 360px phones */
+      .max-w-4xl, .max-w-5xl, .max-w-6xl, .container {
+        max-width: 100% !important;
+      }
+    }
+  </style>
 </head>
 <body class="min-h-screen flex flex-col">
   <div id="mjProSplash" class="no-print" aria-hidden="true">
@@ -28986,5 +29028,28 @@ const PAAMBU_PDF_EXACT_YEAR_META = {"2011":{"tamilYearName":"கர","gregorianS
 })();
 </script>
 
+
+  <script id="mjResilienceV2779Script">
+    (function () {
+      if (window.__mjResilienceV2779) return;
+      window.__mjResilienceV2779 = true;
+      window.addEventListener('unhandledrejection', function (ev) {
+        try {
+          if (ev && ev.reason && /network|failed to fetch|quota|abort/i.test(String(ev.reason))) {
+            console.warn('[MJ Resilience] Handled transient async error:', ev.reason);
+            ev.preventDefault();
+          }
+        } catch (e) {}
+      });
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (!window.__mjSwAutoReloaded) {
+            window.__mjSwAutoReloaded = true;
+            setTimeout(function () { location.reload(); }, 250);
+          }
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
