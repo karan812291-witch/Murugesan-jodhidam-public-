@@ -28882,5 +28882,109 @@ const PAAMBU_PDF_EXACT_YEAR_META = {"2011":{"tamilYearName":"கர","gregorianS
 })();
 </script>
 
+
+<script id="mjSmartDoubleBackGuardV2777Script">
+(function () {
+  if (window._mjDoubleBackGuardWired) return;
+  window._mjDoubleBackGuardWired = true;
+
+  var _lastBackAt = 0;
+  var _guardReady = false;
+
+  function _showExitToast(msg) {
+    var old = document.getElementById("mjDoubleBackToast");
+    if (old) old.remove();
+    var el = document.createElement("div");
+    el.id = "mjDoubleBackToast";
+    el.className = "no-print fixed bottom-20 left-1/2 -translate-x-1/2 z-[100500] px-4 py-2.5 rounded-full bg-slate-900/95 text-amber-200 border border-amber-400/70 text-xs font-extrabold shadow-2xl whitespace-nowrap";
+    el.style.pointerEvents = "none";
+    el.textContent = msg;
+    document.body.appendChild(el);
+    setTimeout(function () { if (el && el.parentNode) el.parentNode.removeChild(el); }, 2400);
+  }
+
+  function _armGuard() {
+    try {
+      window.history.pushState({ mjBackGuard: true, t: Date.now() }, "");
+      _guardReady = true;
+    } catch (e) {}
+  }
+
+  function _closeTopmostOpenModal() {
+    // Ordered from highest z-index to lowest so nested modals close cleanly one by one
+    var modalIds = [
+      "mjMasterUserDetailModal",
+      "modalMjNotifHelpGuide",
+      "modalMjOfferPurchase",
+      "modalMjGeneralNotif",
+      "modalMjPublicLeads",
+      "mjMasterFriendUsersModal",
+      "modalMjWalletPassbook",
+      "modalMjSystemHealth",
+      "modalMjMasterAuditLog",
+      "mjUniversalLockSettingsModal",
+      "modalMjAstroSelfSetup",
+      "modalMjCalcConfirm",
+      "mjUserProfileModal"
+    ];
+    for (var i = 0; i < modalIds.length; i++) {
+      var m = document.getElementById(modalIds[i]);
+      if (m && !m.classList.contains("hidden") && getComputedStyle(m).display !== "none") {
+        m.classList.add("hidden");
+        if (m.style.display === "flex" || m.style.display === "block") m.style.display = "none";
+        return true;
+      }
+    }
+    return false;
+  }
+
+  window.addEventListener("popstate", function () {
+    if (!_guardReady) return;
+
+    // 1. If Side Menu Drawer is open, close it first
+    var drawer = document.getElementById("mjSideMenuDrawer");
+    if (drawer && !drawer.classList.contains("-translate-x-full") && typeof window.mjCloseSideMenu === "function") {
+      window.mjCloseSideMenu();
+      _armGuard();
+      return;
+    }
+
+    // 2. If any Modal / Popup is open, close the topmost one cleanly
+    if (_closeTopmostOpenModal()) {
+      _armGuard();
+      return;
+    }
+
+    // 3. If inside Porutham / Vasthu / Calendar / Manual full-page view, go back to Home / Jathagam
+    if (document.body.classList.contains("mj-fullpage-service-mode") && typeof window.switchMainAppTab === "function") {
+      window.switchMainAppTab("book");
+      _armGuard();
+      return;
+    }
+
+    // 4. On Home screen: Double-Back within 2.5 seconds to exit!
+    var now = Date.now();
+    if (now - _lastBackAt < 2500) {
+      _guardReady = false;
+      try { window.history.back(); } catch (e) {}
+      return;
+    }
+    _lastBackAt = now;
+    _armGuard();
+    _showExitToast("← ஆப்பை மூட மீண்டும் ஒருமுறை Back அழுத்தவும்");
+  });
+
+  // Arm guard on load & first user interaction (required by modern Chrome/Android history policy)
+  document.addEventListener("DOMContentLoaded", function () {
+    setTimeout(_armGuard, 400);
+  });
+  ["pointerdown", "keydown"].forEach(function (ev) {
+    document.addEventListener(ev, function () {
+      if (!_guardReady) _armGuard();
+    }, { once: true, passive: true });
+  });
+})();
+</script>
+
 </body>
 </html>
