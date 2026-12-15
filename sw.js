@@ -1,20 +1,13 @@
-const MJ_CACHE_NAME = "murugesan-jodhidam-public-v11.0";
+const MJ_CACHE_NAME = "murugesan-jodhidam-public-v12.0";
 const MJ_PRECACHE_URLS = [
   "./",
   "./index.html",
-  "./unlocked.html",
-  "./master.html",
   "./manifest.json",
-  "./manifest-master.json",
   "./icon-192.png",
   "./icon-512.png",
   "./astrologer-dp.jpg",
   "./webrtc-voice.js",
-  "./public-live-connect.js",
-  "./icon-round-192.png",
-  "./icon-round-512.png",
-  "./screenshot-mobile.png",
-  "./screenshot-wide.png"
+  "./public-live-connect.js"
 ];
 
 self.addEventListener("message", function(event) {
@@ -24,6 +17,7 @@ self.addEventListener("message", function(event) {
 });
 
 self.addEventListener("install", function(event) {
+  self.skipWaiting();
   event.waitUntil(
     caches.open(MJ_CACHE_NAME).then(function(cache) {
       return Promise.all(
@@ -33,8 +27,6 @@ self.addEventListener("install", function(event) {
           }).catch(function() {});
         })
       );
-    }).then(function() {
-      return self.skipWaiting();
     })
   );
 });
@@ -51,35 +43,9 @@ self.addEventListener("activate", function(event) {
   );
 });
 
-function mjIsHtmlRequest(request) {
-  const url = request.url || "";
-  return request.mode === "navigate" || url.endsWith("/") || url.endsWith(".html") || url.includes(".html?");
-}
-
-function mjFallbackHtmlPath(url) {
-  if (url && url.includes("master.html")) return "./master.html";
-  if (url && url.includes("unlocked.html")) return "./unlocked.html";
-  return "./index.html";
-}
-
-function mjFastStaleWhileRevalidateHtml(request) {
-  return caches.open(MJ_CACHE_NAME).then(function(cache) {
-    const fallbackPath = mjFallbackHtmlPath(request.url || "");
-    return cache.match(request, { ignoreSearch: true }).then(function(cached) {
-      const networkPromise = fetch(request, { cache: "no-store" })
-        .then(function(resp) {
-          if (resp && resp.status === 200 && (resp.type === "basic" || resp.type === "cors")) {
-            cache.put(fallbackPath, resp.clone()).catch(function() {});
-            cache.put(request, resp.clone()).catch(function() {});
-          }
-          return resp;
-        })
-        .catch(function() {
-          return cached || cache.match(fallbackPath);
-        });
-      return cached || networkPromise;
-    });
-  });
+function mjIsDynamicAsset(request) {
+  const url = (request.url || "").split("?")[0];
+  return request.mode === "navigate" || url.endsWith("/") || url.endsWith(".html") || url.endsWith(".js") || url.endsWith(".css");
 }
 
 self.addEventListener("fetch", function(event) {
@@ -87,42 +53,40 @@ self.addEventListener("fetch", function(event) {
   const url = event.request.url || "";
   if (url.includes("firestore.googleapis.com") || url.includes("generativelanguage.googleapis.com") || url.includes("emailjs.com")) return;
 
-  if (mjIsHtmlRequest(event.request)) {
-    event.respondWith(mjFastStaleWhileRevalidateHtml(event.request));
+  if (mjIsDynamicAsset(event.request)) {
+    // NETWORK-FIRST with 3s timeout so users ALWAYS get the latest UI immediately!
+    event.respondWith(
+      caches.open(MJ_CACHE_NAME).then(function(cache) {
+        const net = fetch(event.request, { cache: "no-store" }).then(function(resp) {
+          if (resp && resp.status === 200 && (resp.type === "basic" || resp.type === "cors")) {
+            cache.put(event.request, resp.clone()).catch(function() {});
+          }
+          return resp;
+        });
+        const timeout = new Promise(function(_, reject) { setTimeout(reject, 3000); });
+        return Promise.race([net, timeout]).catch(function() {
+          return cache.match(event.request, { ignoreSearch: true }).then(function(c) {
+            return c || cache.match("./index.html");
+          });
+        });
+      })
+    );
     return;
   }
 
   event.respondWith(
     caches.open(MJ_CACHE_NAME).then(function(cache) {
       return cache.match(event.request).then(function(cached) {
-        const networkPromise = fetch(event.request).then(function(resp) {
+        const net = fetch(event.request).then(function(resp) {
           if (resp && resp.status === 200 && (resp.type === "basic" || resp.type === "cors")) {
             cache.put(event.request, resp.clone()).catch(function() {});
           }
           return resp;
-        }).catch(function() {
-          return cached || caches.match(mjFallbackHtmlPath(url));
-        });
-        return cached || networkPromise;
+        }).catch(function() { return cached; });
+        return cached || net;
       });
     })
   );
-});
-
-self.addEventListener("sync", function(event) {
-  if (event.tag === "mj-bg-sync") {
-    event.waitUntil(Promise.resolve());
-  }
-});
-
-self.addEventListener("periodicsync", function(event) {
-  if (event.tag === "mj-panchangam-refresh") {
-    event.waitUntil(
-      caches.open(MJ_CACHE_NAME).then(function(cache) {
-        return cache.add("./manifest.json").catch(function() {});
-      })
-    );
-  }
 });
 
 self.addEventListener("push", function(event) {
@@ -139,8 +103,9 @@ self.addEventListener("push", function(event) {
   event.waitUntil(
     self.registration.showNotification(payload.title, {
       body: payload.body,
-      icon: "./icon-192.png",
-      badge: "./icon-192.png"
+      icon: "./astrologer-dp.jpg",
+      badge: "./icon-192.png",
+      vibrate: [300, 150, 300]
     })
   );
 });
@@ -148,25 +113,12 @@ self.addEventListener("push", function(event) {
 self.addEventListener("notificationclick", function(event) {
   event.notification.close();
   const d = (event.notification && event.notification.data) ? event.notification.data : {};
-  const openOffer = !!d.openOffer;
-  const openMasterAdvisor = !!d.openMasterAdvisor;
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function(clientList) {
-      if (openMasterAdvisor) {
-        const masterClient = clientList.find(function(c) { return c.url && c.url.includes("master.html"); }) || clientList[0];
-        if (masterClient) {
-          try { masterClient.postMessage({ type: "MJ_OPEN_MASTER_ADVISOR" }); } catch (e) {}
-          return masterClient.focus();
-        }
-        return self.clients.openWindow("./master.html");
-      }
       if (clientList.length > 0) {
         const c = clientList[0];
         if (d.openIncomingCall && typeof c.postMessage === "function") {
           try { c.postMessage({ type: "MJ_OPEN_INCOMING_CALL", sid: d.sid || "" }); } catch (e) {}
-        }
-        if (openOffer && typeof c.postMessage === "function") {
-          try { c.postMessage({ type: "MJ_OPEN_OFFER_FROM_NOTIF" }); } catch (e) {}
         }
         return c.focus();
       }
