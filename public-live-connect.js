@@ -1,5 +1,5 @@
 /* ============================================================================
-   Murugesan Jodhidam Public App — Live Consultation Request & Auto-Connect (v1.9)
+   Murugesan Jodhidam Public App — Live Consultation Request & Auto-Connect (v2.0 CODE FREEZE)
    Sends request to Master App -> Auto-opens HD Voice Call + Chat on Master Connect
    ============================================================================ */
 (function () {
@@ -10,6 +10,7 @@
   let unsub = null;
   let curSid = '';
   let curData = null;
+  let lastNotifiedStatus = '';
   let tickIv = null;
   let pendingPrefill = null;
   let pendingJathagamAtt = null;
@@ -236,10 +237,128 @@
       curSid = sid;
       pendingJathagamAtt = null;
       localStorage.setItem(LS_SID, sid);
+      fireCustomerSubmittedNotification(sid);
       watchSession(sid);
     } catch (e) {
       renderRequestForm('❌ கோரிக்கை அனுப்ப முடியவில்லை: ' + (e.message || e.code));
     }
+  }
+
+  function showCustomerNotification(title, msg, tagId) {
+    try {
+      let toast = document.getElementById('mjPubNotifBanner');
+      if (toast) toast.remove();
+      toast = document.createElement('div');
+      toast.id = 'mjPubNotifBanner';
+      toast.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:100050;width:calc(100% - 24px);max-width:440px;background:linear-gradient(135deg,#065F46,#047857);color:#FFFFFF;border:2px solid #FDE68A;border-radius:16px;padding:12px 14px;box-shadow:0 16px 38px rgba(0,0,0,0.4);font-family:"Noto Sans Tamil",sans-serif;display:flex;align-items:flex-start;gap:10px;';
+      toast.innerHTML = ''
+        + '<img src="./icon-192.png?v=2.0" alt="Astro Murugesan" style="width:40px;height:40px;border-radius:10px;border:1.5px solid #FDE68A;flex-shrink:0;" />'
+        + '<div style="flex:1;min-width:0;">'
+        + '  <div style="font-size:13px;font-weight:900;color:#FDE68A;">🔔 ' + title + '</div>'
+        + '  <div style="font-size:12.5px;font-weight:700;line-height:1.45;margin-top:2px;">' + msg + '</div>'
+        + '</div>'
+        + '<button type="button" onclick="this.parentElement.remove()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:26px;height:26px;border-radius:8px;font-size:15px;cursor:pointer;flex-shrink:0;">×</button>';
+      document.body.appendChild(toast);
+      if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
+      setTimeout(() => { try { if (toast && toast.parentElement) toast.remove(); } catch (_) {} }, 9000);
+    } catch (_) {}
+    try {
+      if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+        if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+          navigator.serviceWorker.ready.then((reg) => {
+            if (reg && reg.showNotification) reg.showNotification(title, { body: msg, icon: './icon-192.png?v=2.0', tag: tagId || 'mj-pub' });
+          }).catch(() => {});
+        } else {
+          new Notification(title, { body: msg, icon: './icon-192.png?v=2.0' });
+        }
+      }
+    } catch (_) {}
+  }
+
+  function renderProgressTracker(step) {
+    const steps = ['பதிவானது', 'அலுவலகம்', 'ஜோதிடர்', 'பலன் தயார்'];
+    return '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:12px;">'
+      + steps.map((lbl, idx) => {
+          const n = idx + 1;
+          const done = n < step;
+          const cur = n === step;
+          const bg = done ? '#059669' : (cur ? '#F59E0B' : '#E2E8F0');
+          const fg = (done || cur) ? '#FFFFFF' : '#64748B';
+          return '<div style="text-align:center;">'
+            + '<div style="width:24px;height:24px;border-radius:999px;background:' + bg + ';color:' + fg + ';font-size:11px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;">' + (done ? '✓' : n) + '</div>'
+            + '<div style="font-size:9.5px;font-weight:800;color:' + (cur ? '#0F172A' : '#475569') + ';margin-top:3px;">' + lbl + '</div>'
+            + '</div>';
+        }).join('')
+      + '</div>';
+  }
+
+  async function submitRating(stars) {
+    const db = getDb();
+    if (!db || !curSid) return;
+    const fb = (document.getElementById('mplRatingNote')?.value || '').trim();
+    try {
+      await db.collection('desk_live_sessions').doc(curSid).set({
+        customerRating: Number(stars) || 5,
+        customerFeedback: fb,
+        ratedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+      showCustomerNotification('🙏 மிக்க நன்றி!', 'உங்கள் ' + stars + '⭐ மதிப்பீடு முருகேசன் ஜோதிடம் குழுவிற்கு அனுப்பப்பட்டுவிட்டது.', 'mj-rate-' + curSid);
+    } catch (_) {}
+  }
+
+  function fireCustomerSubmittedNotification(sid) {
+    const title = '✨ முருகேசன் ஜோதிடம்';
+    const msg = 'விரைவில் எங்கள் முருகேசன் ஜோதிடம் வாடிக்கையாளர் மைய அதிகாரி உங்களைத் தொடர்பு கொள்வார்.';
+
+    // 1. In-app top slide-down notification banner (always works on Mobile & APK!)
+    try {
+      let toast = document.getElementById('mjPubNotifBanner');
+      if (toast) toast.remove();
+      toast = document.createElement('div');
+      toast.id = 'mjPubNotifBanner';
+      toast.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:100050;width:calc(100% - 24px);max-width:440px;background:linear-gradient(135deg,#065F46,#047857);color:#FFFFFF;border:2px solid #FDE68A;border-radius:16px;padding:12px 14px;box-shadow:0 16px 38px rgba(0,0,0,0.4);font-family:"Noto Sans Tamil",sans-serif;display:flex;align-items:flex-start;gap:10px;';
+      toast.innerHTML = ''
+        + '<img src="./icon-192.png?v=1.9.1" alt="Astro Murugesan" style="width:40px;height:40px;border-radius:10px;border:1.5px solid #FDE68A;flex-shrink:0;" />'
+        + '<div style="flex:1;min-width:0;">'
+        + '  <div style="font-size:13px;font-weight:900;color:#FDE68A;">🔔 ' + title + ' • ' + (sid || '') + '</div>'
+        + '  <div style="font-size:12.5px;font-weight:700;line-height:1.45;margin-top:2px;">' + msg + '</div>'
+        + '</div>'
+        + '<button type="button" onclick="this.parentElement.remove()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;width:26px;height:26px;border-radius:8px;font-size:15px;cursor:pointer;flex-shrink:0;">×</button>';
+      document.body.appendChild(toast);
+      if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
+      setTimeout(() => { try { if (toast && toast.parentElement) toast.remove(); } catch (_) {} }, 9000);
+    } catch (_) {}
+
+    // 2. Native Browser / Mobile PWA Notification (when supported & permitted)
+    try {
+      if (typeof Notification !== 'undefined') {
+        const sendNative = () => {
+          if (navigator.serviceWorker && navigator.serviceWorker.ready) {
+            navigator.serviceWorker.ready.then((reg) => {
+              if (reg && reg.showNotification) {
+                reg.showNotification(title, {
+                  body: msg,
+                  icon: './icon-192.png?v=1.9.1',
+                  badge: './icon-192.png?v=1.9.1',
+                  tag: 'mj-pub-submitted-' + (sid || '1')
+                });
+              } else {
+                new Notification(title, { body: msg, icon: './icon-192.png?v=1.9.1' });
+              }
+            }).catch(() => {
+              try { new Notification(title, { body: msg, icon: './icon-192.png?v=1.9.1' }); } catch (_) {}
+            });
+          } else {
+            new Notification(title, { body: msg, icon: './icon-192.png?v=1.9.1' });
+          }
+        };
+        if (Notification.permission === 'granted') {
+          sendNative();
+        } else if (Notification.permission === 'default') {
+          Notification.requestPermission().then((p) => { if (p === 'granted') sendNative(); }).catch(() => {});
+        }
+      }
+    } catch (_) {}
   }
 
   function watchSession(sid) {
@@ -251,7 +370,18 @@
         clearSession();
         return;
       }
-      curData = doc.data();
+      const nextData = doc.data();
+      if (nextData && nextData.status && nextData.status !== lastNotifiedStatus) {
+        if (lastNotifiedStatus && nextData.status === 'converted_order') {
+          showCustomerNotification('👳 ஜோதிடர் ஒதுக்கப்பட்டார்', 'உங்கள் ஜாதகம் ஜோதிடர் ' + (nextData.astrologerName || '') + ' அவர்களுக்கு அனுப்பப்பட்டுவிட்டது!', 'mj-ord-' + sid);
+        } else if (lastNotifiedStatus && nextData.status === 'active') {
+          showCustomerNotification('📞 ஜோதிடர் இணைந்துவிட்டார்!', 'ஜோதிடர் ' + (nextData.astrologerName || '') + ' உங்களுடன் நேரலை அழைப்பில் இணைகிறார்!', 'mj-act-' + sid);
+        } else if (nextData.status === 'delivered_to_customer' && lastNotifiedStatus !== 'delivered_to_customer') {
+          showCustomerNotification('🎉 உங்கள் ஜாதகப் பலன் தயார்!', 'முருகேசன் ஜோதிடம் முழுப் பலன்கள் & பரிகாரங்களை இப்போதே பார்க்கலாம்.', 'mj-del-' + sid);
+        }
+        lastNotifiedStatus = nextData.status;
+      }
+      curData = nextData;
       renderCurrentView();
       if (!tickIv) tickIv = setInterval(() => {
         if (curData && curData.status === 'active') {
@@ -276,27 +406,52 @@
     if (!body || !curData) return;
 
     if (curData.status === 'requested') {
-      document.getElementById('mplTitle').textContent = '⏳ அலுவலக ஒப்புதலுக்குக் காத்திருக்கிறது';
+      document.getElementById('mplTitle').textContent = '✅ விவரம் வெற்றிகரமாக அனுப்பப்பட்டது';
       document.getElementById('mplSub').textContent = 'கோரிக்கை எண்: ' + curSid;
       body.innerHTML = ''
-        + '<div style="background:#FFFBEB;border:1.5px solid #F59E0B;border-radius:16px;padding:18px;text-align:center;">'
-        + '  <div style="font-size:32px;margin-bottom:8px;">⏳</div>'
-        + '  <div style="font-size:15px;font-weight:800;color:#92400E;">உங்கள் கோரிக்கை அலுவலகத்திற்குச் சென்றுவிட்டது!</div>'
-        + '  <p style="font-size:12.5px;color:#475569;margin-top:8px;line-height:1.6;">அலுவலகம் ஜோதிடரை இணைத்த அடுத்த நொடியே <strong>இதே திரையில் நேரலை குரல் அழைப்பு தானாகத் திறக்கும்</strong>. இந்தப் பக்கத்தை மூட வேண்டாம்.</p>'
+        + '<div style="background:linear-gradient(135deg,#ECFDF5,#FFFBEB);border:2px solid #10B981;border-radius:16px;padding:18px;text-align:center;">'
+        + renderProgressTracker(2)
+        + '  <div style="font-size:34px;margin-bottom:6px;">🙏</div>'
+        + '  <div style="font-size:15.5px;font-weight:900;color:#065F46;line-height:1.45;">விரைவில் எங்கள் முருகேசன் ஜோதிடம் வாடிக்கையாளர் மைய அதிகாரி உங்களைத் தொடர்பு கொள்வார்.</div>'
+        + '  <p style="font-size:12.5px;color:#475569;margin-top:10px;line-height:1.6;">உங்கள் விவரம் Consulting Desk-இல் பாதுகாப்பாகப் பதிவாகிவிட்டது (<strong>' + curSid + '</strong>). ஜோதிடர் இணைத்தவுடன் <strong>இதே திரையில் நேரலை அழைப்பு தானாகத் திறக்கும்</strong>.</p>'
         + '  <button type="button" onclick="mjPublicLive.clearSession()" style="margin-top:14px;padding:9px 14px;border-radius:10px;border:1px solid #CBD5E1;background:#fff;color:#475569;font-size:12px;font-weight:700;cursor:pointer;">புதிய கோரிக்கை அனுப்பு</button>'
         + '</div>';
       return;
     }
 
+    if (curData.status === 'delivered_to_customer') {
+      document.getElementById('mplTitle').textContent = '🎉 உங்கள் ஜாதகப் பலன் தயார்!';
+      document.getElementById('mplSub').textContent = 'ஆர்டர் எண்: ' + (curData.convertedOrderId || curSid);
+      const escTxt = (t) => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br/>');
+      const rated = Number(curData.customerRating || 0);
+      body.innerHTML = ''
+        + '<div style="background:#FFFFFF;border:2px solid #F59E0B;border-radius:16px;padding:15px;">'
+        + renderProgressTracker(4)
+        + '  <div style="font-size:14.5px;font-weight:900;color:#4A0716;margin-bottom:8px;">📜 முருகேசன் ஜோதிடம் — அங்கீகரிக்கப்பட்ட பலன்கள்</div>'
+        + '  <div style="background:#FFFBEB;border:1px solid #FDE68A;border-radius:12px;padding:11px;font-size:13px;color:#1E293B;line-height:1.65;">' + (escTxt(curData.deliveredPrediction) || 'பலன் விவரம் WhatsApp / PDF வழியாகவும் அனுப்பப்பட்டுள்ளது.') + '</div>'
+        + (curData.deliveredRemedies ? ('  <div style="margin-top:10px;background:#ECFDF5;border:1px solid #A7F3D0;border-radius:12px;padding:11px;font-size:12.5px;color:#065F46;line-height:1.6;"><strong>🛡️ பரிந்துரைக்கப்பட்ட பரிகாரங்கள்:</strong><br/>' + escTxt(curData.deliveredRemedies) + '</div>') : '')
+        + '  <div style="margin-top:12px;padding-top:10px;border-top:1px dashed #CBD5E1;text-align:center;">'
+        + (rated > 0
+            ? '<div style="font-size:13px;font-weight:900;color:#059669;">🙏 உங்கள் மதிப்பீடு: ' + '⭐'.repeat(rated) + ' (' + rated + '/5) — நன்றி!</div>'
+            : '<div style="font-size:12px;font-weight:800;color:#334155;margin-bottom:6px;">எங்கள் ஆலோசனைக்கு உங்கள் மதிப்பீடு (1-Tap):</div>'
+              + '<input id="mplRatingNote" type="text" placeholder="உங்கள் கருத்து (விருப்பம்)..." style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #CBD5E1;border-radius:9px;font-size:12px;margin-bottom:8px;" />'
+              + '<div style="display:flex;justify-content:center;gap:6px;">'
+              + [1,2,3,4,5].map(n => '<button type="button" onclick="mjPublicLive.submitRating(' + n + ')" style="padding:7px 10px;border-radius:9px;border:1px solid #F59E0B;background:#FFFBEB;font-size:13px;font-weight:900;cursor:pointer;">' + n + '⭐</button>').join('')
+              + '</div>')
+        + '  </div>'
+        + '  <button type="button" onclick="mjPublicLive.clearSession()" style="margin-top:14px;width:100%;padding:10px;border:none;border-radius:10px;background:#0F172A;color:#FDE68A;font-size:13px;font-weight:800;cursor:pointer;">புதிய ஆலோசனை கோரிக்கை</button>'
+        + '</div>';
+      return;
+    }
     if (curData.status === 'converted_order') {
-      document.getElementById('mplTitle').textContent = '✅ ஜோதிடருக்கு ஆர்டர் அனுப்பப்பட்டது';
+      document.getElementById('mplTitle').textContent = '👳 ஜோதிடருக்கு ஆர்டர் அனுப்பப்பட்டது';
       document.getElementById('mplSub').textContent = 'ஆர்டர் எண்: ' + (curData.convertedOrderId || curSid);
       body.innerHTML = ''
-        + '<div style="background:#ECFDF5;border:1.5px solid #6EE7B7;border-radius:16px;padding:18px;text-align:center;">'
-        + '  <div style="font-size:34px;margin-bottom:6px;">📋</div>'
+        + '<div style="background:#ECFDF5;border:1.5px solid #6EE7B7;border-radius:16px;padding:16px;text-align:center;">'
+        + renderProgressTracker(3)
         + '  <div style="font-size:15px;font-weight:900;color:#065F46;">உங்கள் ஜாதக விவரம் ஜோதிடருக்கு அனுப்பப்பட்டுவிட்டது!</div>'
-        + '  <div style="font-size:12.5px;color:#334155;margin-top:6px;line-height:1.6;">ஜோதிடர்: <strong>' + (curData.astrologerName || 'முருகேசன் ஜோதிடர் குழு') + '</strong><br/>ஆர்டர் எண்: <strong>' + (curData.convertedOrderId || curSid) + '</strong></div>'
-        + '  <button type="button" onclick="mjPublicLive.clearSession()" style="margin-top:14px;padding:10px 18px;border:none;border-radius:10px;background:#059669;color:#fff;font-size:13px;font-weight:800;cursor:pointer;">புதிய கோரிக்கை அனுப்பு</button>'
+        + '  <div style="font-size:12.5px;color:#334155;margin-top:6px;line-height:1.6;">ஜோதிடர்: <strong>' + (curData.astrologerName || 'முருகேசன் ஜோதிடர் குழு') + '</strong><br/>ஆர்டர் எண்: <strong>' + (curData.convertedOrderId || curSid) + '</strong><br/>பலன் தயாரானதும் <strong>இங்கேயே உடனே நோட்டிஃபிகேஷன் வரும்</strong>!</div>'
+        + '  <button type="button" onclick="mjPublicLive.clearSession()" style="margin-top:14px;padding:9px 16px;border:1px solid #CBD5E1;border-radius:10px;background:#fff;color:#475569;font-size:12px;font-weight:700;cursor:pointer;">புதிய கோரிக்கை அனுப்பு</button>'
         + '</div>';
       return;
     }
@@ -406,5 +561,5 @@
   if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', injectLauncher);
   else injectLauncher();
 
-  window.mjPublicLive = { openModal, openConsultWithDetails, handleJathagamUpload, closeModal, submitRequest, clearSession, toggleVoiceCall, toggleMute, sendChat };
+  window.mjPublicLive = { openModal, openConsultWithDetails, handleJathagamUpload, submitRating, closeModal, submitRequest, clearSession, toggleVoiceCall, toggleMute, sendChat };
 })();
