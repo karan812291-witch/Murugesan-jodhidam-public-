@@ -8,11 +8,11 @@
 
   const ICE_CFG = {
     iceCandidatePoolSize: 4,
+    iceTransportPolicy: 'all',
     iceServers: [
+      { urls: 'stun:stun.cloudflare.com:3478' },
       { urls: 'stun:stun.l.google.com:19302' },
       { urls: 'stun:stun1.l.google.com:19302' },
-      { urls: 'stun:stun2.l.google.com:19302' },
-      { urls: 'stun:stun.relay.metered.ca:80' },
       {
         urls: [
           'turn:openrelay.metered.ca:80',
@@ -25,6 +25,36 @@
       }
     ]
   };
+
+  let cachedIceCfg = null;
+  let cachedIceAt = 0;
+  async function getDynamicIceConfig() {
+    if (cachedIceCfg && (Date.now() - cachedIceAt) < 10 * 60 * 1000) {
+      return cachedIceCfg;
+    }
+    try {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const t = ctrl ? setTimeout(() => ctrl.abort(), 2500) : null;
+      const res = await fetch(
+        'https://murugesan-jodhidam-consulting-desk.karan812291.workers.dev/api/rtc/ice-servers',
+        ctrl ? { signal: ctrl.signal } : {}
+      );
+      if (t) clearTimeout(t);
+      if (res.ok) {
+        const data = await res.json();
+        if (data && Array.isArray(data.iceServers) && data.iceServers.length) {
+          cachedIceCfg = {
+            iceCandidatePoolSize: 6,
+            iceTransportPolicy: 'all',
+            iceServers: data.iceServers
+          };
+          cachedIceAt = Date.now();
+          return cachedIceCfg;
+        }
+      }
+    } catch (_) {}
+    return ICE_CFG;
+  }
 
   let pc = null;
   let localStream = null;
@@ -78,7 +108,7 @@
       stopRecordingNotice();
       if (typeof onDone === 'function') onDone();
     };
-    noticeTimer = setTimeout(finish, 11500);
+    noticeTimer = setTimeout(finish, 5500);
     try {
       if (!noticeAudio) {
         noticeAudio = new Audio('./call-recording-notice.mp3?v=1.64');
@@ -644,7 +674,9 @@
     }
 
     const docRef = dbRef.collection('desk_live_sessions').doc(sid);
-    pc = new RTCPeerConnection(ICE_CFG);
+    const dynamicIce = await getDynamicIceConfig();
+    pc = new RTCPeerConnection(dynamicIce);
+    let iceCheckWatchdog = null;
     localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
 
     const finalizeLiveConnected = () => {
@@ -703,9 +735,18 @@
     pc.oniceconnectionstatechange = () => {
       if (!pc || activeSid !== sid) return;
       const st = pc.iceConnectionState;
-      if (st === 'connected' || st === 'completed') {
+      if (st === 'checking') {
+        if (iceCheckWatchdog) clearTimeout(iceCheckWatchdog);
+        iceCheckWatchdog = setTimeout(() => {
+          if (pc && activeSid === sid && !liveConnectedFlag && (pc.iceConnectionState === 'checking' || pc.iceConnectionState === 'new')) {
+            try { if (typeof pc.restartIce === 'function') pc.restartIce(); } catch (_) {}
+          }
+        }, 6000);
+      } else if (st === 'connected' || st === 'completed') {
+        if (iceCheckWatchdog) { clearTimeout(iceCheckWatchdog); iceCheckWatchdog = null; }
         markLiveConnected();
       } else if (st === 'failed' || st === 'disconnected') {
+        if (iceCheckWatchdog) { clearTimeout(iceCheckWatchdog); iceCheckWatchdog = null; }
         liveConnectedFlag = false;
         emit('reconnecting', '⏳ நெட்வொர்க் தடங்கல் — மீண்டும் இணைக்கப்படுகிறது...');
         const whoTa = role === 'astrologer' ? 'ஜோதிடர்' : 'வாடிக்கையாளர்';
