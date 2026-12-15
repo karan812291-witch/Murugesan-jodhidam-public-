@@ -479,26 +479,66 @@
     document.getElementById('mplTitle').textContent = '👳 ' + (curData.astrologerName || 'ஜோதிடர்') + ' — நேரலை';
     document.getElementById('mplSub').innerHTML = '<span id="mplTimerBadge">⏱ ' + fmtMMSS(getRemSec(curData)) + '</span> • ' + (curData.status === 'paused' ? '⏸️ இடைநிறுத்தம்' : '🟢 நேரலை இணைப்பு');
 
+    if (!document.getElementById('mplWaveStyle')) {
+      const st = document.createElement('style');
+      st.id = 'mplWaveStyle';
+      st.textContent = '@keyframes mjWavePulse{0%,100%{transform:scaleY(0.35);opacity:0.55}50%{transform:scaleY(1);opacity:1}}'
+        + '#mplWaveBars.live span{animation:mjWavePulse 1.1s ease-in-out infinite;}'
+        + '#mplWaveBars span:nth-child(2n){animation-delay:0.18s;}'
+        + '#mplWaveBars span:nth-child(3n){animation-delay:0.36s;}'
+        + '#mplWaveBars span:nth-child(4n){animation-delay:0.52s;}';
+      document.head.appendChild(st);
+    }
+
     if (!document.getElementById('mplChatBox')) {
+      const astroDisplay = esc(curData.astrologerName || 'முருகேசன் ஜோதிடர்');
       body.innerHTML = ''
-        + '<div style="background:#ECFDF5;border:1.5px solid #A7F3D0;border-radius:14px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">'
-        + '  <div style="background:#FFFBEB;border:1.5px solid #F59E0B;border-radius:11px;padding:8px 10px;margin-bottom:8px;font-size:11.5px;font-weight:700;color:#92400E;line-height:1.5;">🛡️ 100% நம்பகமான ஆலோசனை • ஜோதிடருக்குத் தனிப்பட்ட முறையில் GPay/பணம் அனுப்ப வேண்டாம் — ஆப் வழியாகப் பேசினால் மட்டுமே முழு பாதுகாப்பு.</div>'
-      + '  <div id="mplVoiceState" style="font-size:12.5px;font-weight:800;color:#065F46;">📞 ஜோதிடர் தயார் — குரல் அழைப்பில் இணையவும்</div>'
-        + '  <div style="display:flex;gap:6px;">'
-        + '    <button type="button" id="mplMuteBtn" onclick="mjPublicLive.toggleMute()" style="display:none;padding:7px 10px;border-radius:9px;border:1px solid #047857;background:#fff;color:#047857;font-size:12px;font-weight:800;cursor:pointer;">🎤 Mic: ON</button>'
-        + '    <button type="button" id="mplCallBtn" onclick="mjPublicLive.toggleVoiceCall()" style="padding:8px 13px;border-radius:10px;border:none;background:#047857;color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;">📞 குரல் அழைப்பில் இணை</button>'
+        + '<div style="background:linear-gradient(180deg,#FAF6EE 0%,#FFFFFF 100%);border:1.5px solid rgba(200,155,60,0.35);border-radius:22px;padding:18px 14px 16px;text-align:center;box-shadow:0 10px 28px rgba(45,10,20,0.07);">'
+        + '  <div style="width:76px;height:76px;margin:0 auto 10px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#D4AF37,#FDE68A,#B48A3E);box-shadow:0 8px 20px rgba(180,138,62,0.28);">'
+        + '    <img src="./icon-512.png?v=7.2" alt="ஜோதிடர்" style="width:100%;height:100%;border-radius:50%;object-fit:cover;background:#2D0A14;border:2px solid #FFFDF9;" />'
         + '  </div>'
-        + '  <div id="mplAudioRouteRow" style="display:none;width:100%;margin-top:8px;padding-top:8px;border-top:1px dashed #A7F3D0;gap:6px;flex-wrap:wrap;">'
-        + '    <button type="button" id="mplEarBtn" onclick="mjPublicLive.setAudioRoute(\'earpiece\')" style="flex:1;min-width:92px;padding:7px 8px;border-radius:9px;border:1.5px solid #047857;background:#047857;color:#fff;font-size:11.5px;font-weight:800;cursor:pointer;">📱 காது ஒலி</button>'
-        + '    <button type="button" id="mplSpkBtn" onclick="mjPublicLive.setAudioRoute(\'speaker\')" style="flex:1;min-width:92px;padding:7px 8px;border-radius:9px;border:1.5px solid #CBD5E1;background:#fff;color:#0F172A;font-size:11.5px;font-weight:800;cursor:pointer;">🔊 ஸ்பீக்கர்</button>'
-        + '    <button type="button" id="mplGuardBtn" onclick="mjPublicLive.lockEarScreen()" style="flex:1;min-width:92px;padding:7px 8px;border-radius:9px;border:1.5px solid #1E293B;background:#0F172A;color:#FDE68A;font-size:11.5px;font-weight:800;cursor:pointer;">🖤 திரை பூட்டு</button>'
+        + '  <div style="font-size:16px;font-weight:900;color:#2D0A14;letter-spacing:-0.01em;">' + astroDisplay + '</div>'
+        + '  <div style="font-size:11.5px;font-weight:700;color:#8A6A2F;margin-top:2px;">மூத்த ஜோதிடர் • நேரலையில்</div>'
+        + '  <div id="mplVoiceState" style="display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 14px;border-radius:999px;background:#ECFDF5;border:1px solid #A7F3D0;font-size:12px;font-weight:800;color:#065F46;">📞 ஜோதிடர் தயார் — குரல் அழைப்பில் இணையவும்</div>'
+        + '  <div id="mplWaveBars" style="height:34px;margin:14px auto 12px;display:flex;align-items:center;justify-content:center;gap:4px;">'
+        + '    <span style="width:3.5px;height:14px;border-radius:99px;background:#D4AF37;"></span>'
+        + '    <span style="width:3.5px;height:22px;border-radius:99px;background:#C89B3C;"></span>'
+        + '    <span style="width:3.5px;height:30px;border-radius:99px;background:#B48A3E;"></span>'
+        + '    <span style="width:3.5px;height:18px;border-radius:99px;background:#D4AF37;"></span>'
+        + '    <span style="width:3.5px;height:34px;border-radius:99px;background:#9A6B16;"></span>'
+        + '    <span style="width:3.5px;height:24px;border-radius:99px;background:#C89B3C;"></span>'
+        + '    <span style="width:3.5px;height:32px;border-radius:99px;background:#B48A3E;"></span>'
+        + '    <span style="width:3.5px;height:18px;border-radius:99px;background:#D4AF37;"></span>'
+        + '    <span style="width:3.5px;height:28px;border-radius:99px;background:#C89B3C;"></span>'
+        + '    <span style="width:3.5px;height:20px;border-radius:99px;background:#D4AF37;"></span>'
+        + '    <span style="width:3.5px;height:12px;border-radius:99px;background:#E5C158;"></span>'
         + '  </div>'
+        + '  <div id="mplAudioRouteRow" style="display:none;justify-content:center;align-items:center;gap:14px;margin:8px 0 14px;flex-wrap:wrap;">'
+        + '    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">'
+        + '      <button type="button" id="mplEarBtn" onclick="mjPublicLive.setAudioRoute(\'earpiece\')" style="width:48px;height:48px;border-radius:50%;border:1.5px solid #047857;background:#047857;color:#fff;font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(4,120,87,0.2);">📱</button>'
+        + '      <span style="font-size:10.5px;font-weight:800;color:#2D0A14;">காது ஒலி</span>'
+        + '    </div>'
+        + '    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">'
+        + '      <button type="button" id="mplSpkBtn" onclick="mjPublicLive.setAudioRoute(\'speaker\')" style="width:48px;height:48px;border-radius:50%;border:1.5px solid #D6CFC2;background:#fff;color:#1F1614;font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center;">🔊</button>'
+        + '      <span style="font-size:10.5px;font-weight:800;color:#2D0A14;">ஸ்பீக்கர்</span>'
+        + '    </div>'
+        + '    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">'
+        + '      <button type="button" id="mplGuardBtn" onclick="mjPublicLive.lockEarScreen()" style="width:48px;height:48px;border-radius:50%;border:1.5px solid #2D0A14;background:#1F1614;color:#FDE68A;font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(31,22,20,0.25);">🔒</button>'
+        + '      <span style="font-size:10.5px;font-weight:800;color:#2D0A14;">திரை பூட்டு</span>'
+        + '    </div>'
+        + '    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">'
+        + '      <button type="button" id="mplMuteBtn" onclick="mjPublicLive.toggleMute()" style="display:none;width:48px;height:48px;border-radius:50%;border:1.5px solid #D6CFC2;background:#fff;color:#047857;font-size:18px;cursor:pointer;align-items:center;justify-content:center;">🎤</button>'
+        + '      <span id="mplMuteLbl" style="display:none;font-size:10.5px;font-weight:800;color:#2D0A14;">மைக்</span>'
+        + '    </div>'
+        + '  </div>'
+        + '  <button type="button" id="mplCallBtn" onclick="mjPublicLive.toggleVoiceCall()" style="width:100%;padding:13px 16px;border-radius:14px;border:none;background:linear-gradient(135deg,#047857,#065F46);color:#fff;font-size:14px;font-weight:900;cursor:pointer;box-shadow:0 8px 20px rgba(4,120,87,0.24);">📞 குரல் அழைப்பில் இணை</button>'
+        + '  <div style="font-size:10.5px;font-weight:700;color:#78716C;margin-top:9px;line-height:1.45;">🛡️ 100% பாதுகாப்பான நேரலை ஆலோசனை • ஆப் வழியாகப் பேசினால் மட்டுமே முழு பாதுகாப்பு</div>'
         + '</div>'
         + '<div id="mplLeakWarn" style="display:none;background:#FEF2F2;color:#B91C1C;padding:6px 10px;border-radius:8px;font-size:11.5px;font-weight:700;text-align:center;">🛡️ தனிப்பட்ட எண் / UPI பகிரக் கூடாது!</div>'
-        + '<div id="mplChatBox" style="min-height:220px;max-height:42dvh;overflow-y:auto;background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;"></div>'
+        + '<div id="mplChatBox" style="min-height:130px;max-height:28dvh;overflow-y:auto;background:#fff;border:1px solid rgba(180,138,62,0.22);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;"></div>'
         + '<div style="display:flex;gap:7px;">'
-        + '  <input id="mplChatInp" type="text" placeholder="உங்கள் கேள்வியை எழுதுங்கள்..." style="flex:1;padding:10px 12px;border:1.5px solid #CBD5E1;border-radius:11px;font-size:13.5px;font-family:inherit;" />'
-        + '  <button type="button" onclick="mjPublicLive.sendChat()" style="padding:10px 14px;border:none;border-radius:11px;background:#5C0B1B;color:#fff;font-size:13px;font-weight:800;cursor:pointer;">அனுப்பு</button>'
+        + '  <input id="mplChatInp" type="text" placeholder="உங்கள் கேள்வியை எழுதுங்கள்..." style="flex:1;padding:10px 12px;border:1.5px solid #D6CFC2;border-radius:12px;font-size:13.5px;font-family:inherit;background:#FAF7F2;" />'
+        + '  <button type="button" onclick="mjPublicLive.sendChat()" style="padding:10px 14px;border:none;border-radius:12px;background:#3B0D19;color:#FDE68A;font-size:13px;font-weight:800;cursor:pointer;">அனுப்பு</button>'
         + '</div>';
     }
 
@@ -528,25 +568,44 @@
     const muteBtn = document.getElementById('mplMuteBtn');
     const stEl = document.getElementById('mplVoiceState');
     const routeRow = document.getElementById('mplAudioRouteRow');
+    const waveEl = document.getElementById('mplWaveBars');
+    const muteLbl = document.getElementById('mplMuteLbl');
     if (window.mjVoiceCall.isActive()) {
       window.mjVoiceCall.hangup();
       if (stEl) stEl.textContent = '🔴 குரல் அழைப்பு துண்டிக்கப்பட்டது';
-      if (btn) btn.textContent = '📞 குரல் அழைப்பில் இணை';
+      if (btn) {
+        btn.textContent = '📞 குரல் அழைப்பில் இணை';
+        btn.style.background = 'linear-gradient(135deg,#047857,#065F46)';
+      }
       if (muteBtn) muteBtn.style.display = 'none';
+      if (muteLbl) muteLbl.style.display = 'none';
       if (routeRow) routeRow.style.display = 'none';
+      if (waveEl) waveEl.classList.remove('live');
       return;
     }
     await window.mjVoiceCall.startCall(db, curSid, 'customer', (st, msg) => {
       const rr = document.getElementById('mplAudioRouteRow');
+      const wb = document.getElementById('mplWaveBars');
+      const ml = document.getElementById('mplMuteLbl');
       if (stEl && msg) stEl.textContent = msg;
       if (st === 'connected' || st === 'waiting' || st === 'connecting') {
-        if (muteBtn) muteBtn.style.display = 'inline-flex';
+        if (muteBtn) muteBtn.style.display = 'flex';
+        if (ml) ml.style.display = 'block';
         if (rr) rr.style.display = 'flex';
-        if (btn) btn.textContent = '🔴 அழைப்பு துண்டி';
+        if (wb) wb.classList.add('live');
+        if (btn) {
+          btn.textContent = '🔴 அழைப்பு துண்டி';
+          btn.style.background = 'linear-gradient(135deg,#991B1B,#B91C1C)';
+        }
       } else {
         if (muteBtn) muteBtn.style.display = 'none';
+        if (ml) ml.style.display = 'none';
         if (rr) rr.style.display = 'none';
-        if (btn) btn.textContent = '📞 குரல் அழைப்பில் இணை';
+        if (wb) wb.classList.remove('live');
+        if (btn) {
+          btn.textContent = '📞 குரல் அழைப்பில் இணை';
+          btn.style.background = 'linear-gradient(135deg,#047857,#065F46)';
+        }
       }
     });
   }
@@ -555,7 +614,13 @@
     if (!window.mjVoiceCall) return;
     const m = window.mjVoiceCall.toggleMute();
     const b = document.getElementById('mplMuteBtn');
-    if (b) b.textContent = m ? '🔇 Mute: ON' : '🎤 Mic: ON';
+    const l = document.getElementById('mplMuteLbl');
+    if (b) {
+      b.textContent = m ? '🔇' : '🎤';
+      b.style.background = m ? '#FEF2F2' : '#fff';
+      b.style.borderColor = m ? '#DC2626' : '#D6CFC2';
+    }
+    if (l) l.textContent = m ? 'மியூட்' : 'மைக்';
   }
 
   async function sendChat() {
