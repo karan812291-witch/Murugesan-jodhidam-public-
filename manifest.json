@@ -1,35 +1,35 @@
 {
-  "name": "முருகேசன் ஜோதிடம் — இலவச ஜாதகம் & ஆலோசனை",
-  "short_name": "முருகேசன் ஜாதகம்",
+  "name": "Astro Murugesan — முருகேசன் ஜோதிடம்",
+  "short_name": "Astro Murugesan",
   "description": "இலவச ராசி, நட்சத்திரம், லக்னம், ராசி/நவாம்ச கட்டம், பொதுப் பலன் மற்றும் பாரம்பரிய வள்ளுவர் குல ஜோதிட நேரடி ஆலோசனை.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#2d050d",
-  "theme_color": "#5c0b1b",
+  "background_color": "#0F172A",
+  "theme_color": "#1E1B4B",
   "lang": "ta",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "./icon-192.png?v=1.9",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "./icon-512.png?v=1.9",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-round-192.png",
+      "src": "./icon-round-192.png?v=1.9",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "./icon-round-512.png",
+      "src": "./icon-round-512.png?v=1.9",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
