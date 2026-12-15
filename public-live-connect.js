@@ -70,10 +70,10 @@
     m.style.cssText = 'position:fixed;inset:0;z-index:200100;background:rgba(28,25,23,0.55);display:none;align-items:flex-end;justify-content:center;font-family:"Noto Sans Tamil",sans-serif;';
     m.innerHTML = ''
       + '<div id="mplSheet" style="width:100%;max-width:540px;max-height:96dvh;background:#FFFFFF;border-radius:24px 24px 0 0;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,0.32);">'
-      + '  <div id="mplHeader" style="background:#DCEEE3;color:#1F2937;padding:13px 16px;border-bottom:1px solid #C6E5D2;display:flex;align-items:center;justify-content:space-between;gap:8px;">'
+      + '  <div id="mplHeader" style="background:linear-gradient(135deg,#0D1021,#191E3B);color:#F3E5AB;padding:14px 16px;border-bottom:1px solid rgba(212,175,55,0.35);display:flex;align-items:center;justify-content:space-between;gap:8px;">'
       + '    <div style="width:34px;"></div>'
-      + '    <div style="text-align:center;flex:1;"><div id="mplTitle" style="font-size:16px;font-weight:900;color:#1F2937;">ஜோதிடர் நேரலை அழைப்பு</div><div id="mplSub" style="font-size:11px;font-weight:700;color:#166534;margin-top:1px;">முருகேசன் ஜோதிடம் • பாதுகாப்பான நேரடி அழைப்பு</div></div>'
-      + '    <button type="button" onclick="mjPublicLive.closeModal()" style="background:rgba(31,41,55,0.08);border:none;color:#1F2937;width:34px;height:34px;border-radius:50%;font-size:18px;font-weight:800;cursor:pointer;">×</button>'
+      + '    <div style="text-align:center;flex:1;"><div id="mplTitle" style="font-size:16px;font-weight:900;color:#FFFFFF;">ஜோதிடர் நேரலை அழைப்பு</div><div id="mplSub" style="font-size:11px;font-weight:700;color:#F3E5AB;margin-top:2px;opacity:0.88;">முருகேசன் ஜோதிடம் • பாதுகாப்பான நேரடி அழைப்பு</div></div>'
+      + '    <button type="button" onclick="mjPublicLive.closeModal()" style="background:rgba(255,255,255,0.12);border:none;color:#FFFFFF;width:34px;height:34px;border-radius:50%;font-size:18px;font-weight:800;cursor:pointer;">×</button>'
       + '  </div>'
       + '  <div id="mplBody" style="flex:1;overflow-y:auto;padding:14px 16px 20px;display:flex;flex-direction:column;gap:10px;background:#FFFFFF;"></div>'
       + '</div>';
@@ -522,7 +522,7 @@
         + '  <div style="position:relative;width:154px;height:154px;margin:4px auto 14px;display:flex;align-items:center;justify-content:center;">'
         + mandalaSvg
         + '    <div style="width:118px;height:118px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#E5C158,#C89B3C);box-shadow:0 8px 24px rgba(180,138,62,0.22);position:relative;z-index:2;">'
-        + '      <img src="./astrologer-dp.jpg?v=11.0" onerror="this.src=\'./icon-512.png\'" alt="ஜோதிடர்" style="width:100%;height:100%;border-radius:50%;object-fit:cover;border:2.5px solid #FFFFFF;" />'
+        + '      <img src="./astrologer-dp.jpg?v=13.0" onerror="this.src=\'./icon-512.png\'" alt="ஜோதிடர்" style="width:100%;height:100%;border-radius:50%;object-fit:cover;border:2.5px solid #FFFFFF;" />'
         + '    </div>'
         + '  </div>'
         + '  <div style="font-size:21px;font-weight:900;color:#1C1917;letter-spacing:-0.01em;">' + astroDisplay + '</div>'
@@ -695,7 +695,7 @@
       if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
         const opts = {
           body: body,
-          icon: './astrologer-dp.jpg?v=11.0',
+          icon: './astrologer-dp.jpg?v=13.0',
           badge: './icon-192.png?v=3.0',
           tag: 'mj-incoming-call-' + sid,
           renotify: true,
@@ -775,7 +775,7 @@
       + '    <div class="mj-wa-ring1"></div>'
       + '    <div class="mj-wa-ring2"></div>'
       + '    <div style="width:136px;height:136px;border-radius:50%;padding:4px;background:linear-gradient(135deg,#D4AF37,#FDE68A,#B48A3E);box-shadow:0 16px 40px rgba(0,0,0,0.55);position:relative;z-index:2;">'
-      + '      <img src="./astrologer-dp.jpg?v=11.0" onerror="this.src=\'./icon-512.png\'" alt="ஜோதிடர்" style="width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid #FFFDF9;" />'
+      + '      <img src="./astrologer-dp.jpg?v=13.0" onerror="this.src=\'./icon-512.png\'" alt="ஜோதிடர்" style="width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid #FFFDF9;" />'
       + '    </div>'
       + '  </div>'
       + '  <div style="font-size:24px;font-weight:900;color:#FFFDF9;line-height:1.3;">' + astroName + '</div>'
