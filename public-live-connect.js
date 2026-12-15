@@ -488,6 +488,11 @@
         + '    <button type="button" id="mplMuteBtn" onclick="mjPublicLive.toggleMute()" style="display:none;padding:7px 10px;border-radius:9px;border:1px solid #047857;background:#fff;color:#047857;font-size:12px;font-weight:800;cursor:pointer;">🎤 Mic: ON</button>'
         + '    <button type="button" id="mplCallBtn" onclick="mjPublicLive.toggleVoiceCall()" style="padding:8px 13px;border-radius:10px;border:none;background:#047857;color:#fff;font-size:12.5px;font-weight:800;cursor:pointer;">📞 குரல் அழைப்பில் இணை</button>'
         + '  </div>'
+        + '  <div id="mplAudioRouteRow" style="display:none;width:100%;margin-top:8px;padding-top:8px;border-top:1px dashed #A7F3D0;gap:6px;flex-wrap:wrap;">'
+        + '    <button type="button" id="mplEarBtn" onclick="mjPublicLive.setAudioRoute(\'earpiece\')" style="flex:1;min-width:92px;padding:7px 8px;border-radius:9px;border:1.5px solid #047857;background:#047857;color:#fff;font-size:11.5px;font-weight:800;cursor:pointer;">📱 காது ஒலி</button>'
+        + '    <button type="button" id="mplSpkBtn" onclick="mjPublicLive.setAudioRoute(\'speaker\')" style="flex:1;min-width:92px;padding:7px 8px;border-radius:9px;border:1.5px solid #CBD5E1;background:#fff;color:#0F172A;font-size:11.5px;font-weight:800;cursor:pointer;">🔊 ஸ்பீக்கர்</button>'
+        + '    <button type="button" id="mplGuardBtn" onclick="mjPublicLive.lockEarScreen()" style="flex:1;min-width:92px;padding:7px 8px;border-radius:9px;border:1.5px solid #1E293B;background:#0F172A;color:#FDE68A;font-size:11.5px;font-weight:800;cursor:pointer;">🖤 திரை பூட்டு</button>'
+        + '  </div>'
         + '</div>'
         + '<div id="mplLeakWarn" style="display:none;background:#FEF2F2;color:#B91C1C;padding:6px 10px;border-radius:8px;font-size:11.5px;font-weight:700;text-align:center;">🛡️ தனிப்பட்ட எண் / UPI பகிரக் கூடாது!</div>'
         + '<div id="mplChatBox" style="min-height:220px;max-height:42dvh;overflow-y:auto;background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;"></div>'
@@ -522,20 +527,25 @@
     const btn = document.getElementById('mplCallBtn');
     const muteBtn = document.getElementById('mplMuteBtn');
     const stEl = document.getElementById('mplVoiceState');
+    const routeRow = document.getElementById('mplAudioRouteRow');
     if (window.mjVoiceCall.isActive()) {
       window.mjVoiceCall.hangup();
       if (stEl) stEl.textContent = '🔴 குரல் அழைப்பு துண்டிக்கப்பட்டது';
       if (btn) btn.textContent = '📞 குரல் அழைப்பில் இணை';
       if (muteBtn) muteBtn.style.display = 'none';
+      if (routeRow) routeRow.style.display = 'none';
       return;
     }
     await window.mjVoiceCall.startCall(db, curSid, 'customer', (st, msg) => {
+      const rr = document.getElementById('mplAudioRouteRow');
       if (stEl && msg) stEl.textContent = msg;
       if (st === 'connected' || st === 'waiting' || st === 'connecting') {
         if (muteBtn) muteBtn.style.display = 'inline-flex';
+        if (rr) rr.style.display = 'flex';
         if (btn) btn.textContent = '🔴 அழைப்பு துண்டி';
       } else {
         if (muteBtn) muteBtn.style.display = 'none';
+        if (rr) rr.style.display = 'none';
         if (btn) btn.textContent = '📞 குரல் அழைப்பில் இணை';
       }
     });
@@ -568,5 +578,27 @@
   if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', injectLauncher);
   else injectLauncher();
 
-  window.mjPublicLive = { openModal, openConsultWithDetails, handleJathagamUpload, submitRating, closeModal, submitRequest, clearSession, toggleVoiceCall, toggleMute, sendChat };
+    function setAudioRoute(mode) {
+    if (!window.mjVoiceCall || !window.mjVoiceCall.setAudioOutput) return;
+    window.mjVoiceCall.setAudioOutput(mode);
+    const eb = document.getElementById('mplEarBtn');
+    const sb = document.getElementById('mplSpkBtn');
+    if (eb && sb) {
+      const isEar = mode === 'earpiece';
+      eb.style.background = isEar ? '#047857' : '#fff';
+      eb.style.color = isEar ? '#fff' : '#0F172A';
+      eb.style.borderColor = isEar ? '#047857' : '#CBD5E1';
+      sb.style.background = isEar ? '#fff' : '#047857';
+      sb.style.color = isEar ? '#0F172A' : '#fff';
+      sb.style.borderColor = isEar ? '#CBD5E1' : '#047857';
+    }
+  }
+
+  function lockEarScreen() {
+    if (window.mjVoiceCall && window.mjVoiceCall.showEarGuard) {
+      window.mjVoiceCall.showEarGuard();
+    }
+  }
+
+  window.mjPublicLive = { openModal, openConsultWithDetails, handleJathagamUpload, submitRating, closeModal, submitRequest, clearSession, toggleVoiceCall, toggleMute, setAudioRoute, lockEarScreen, sendChat };
 })();
