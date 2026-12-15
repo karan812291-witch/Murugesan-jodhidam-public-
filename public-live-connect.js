@@ -646,8 +646,58 @@
     } catch (e) {}
   }
 
-  if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', injectLauncher);
-  else injectLauncher();
+  let incomingUnsub = null;
+  let lastIncomingPhone = '';
+  function startIncomingCallWatcher() {
+    const db = getDb();
+    const prof = getSavedPublicProfile();
+    const cleanPh = String(prof.phone || '').replace(/[^0-9]/g, '').slice(-10);
+    if (!db || cleanPh.length < 10) return;
+    if (incomingUnsub && lastIncomingPhone === cleanPh) return;
+    if (incomingUnsub) { try { incomingUnsub(); } catch (_) {} incomingUnsub = null; }
+    lastIncomingPhone = cleanPh;
+    try {
+      incomingUnsub = db.collection('desk_live_sessions')
+        .where('customerPhone', '==', cleanPh)
+        .onSnapshot((snap) => {
+          const activeDocs = [];
+          snap.forEach((doc) => {
+            const d = doc.data() || {};
+            if (d.status === 'active' || d.status === 'paused') {
+              activeDocs.push({ id: doc.id, data: d });
+            }
+          });
+          if (!activeDocs.length) return;
+          activeDocs.sort((a, b) => {
+            const ta = a.data.updatedAt && a.data.updatedAt.toMillis ? a.data.updatedAt.toMillis() : 0;
+            const tb = b.data.updatedAt && b.data.updatedAt.toMillis ? b.data.updatedAt.toMillis() : 0;
+            return tb - ta;
+          });
+          const latest = activeDocs[0];
+          if (latest && latest.id && latest.id !== curSid) {
+            curSid = latest.id;
+            try { localStorage.setItem(LS_SID, curSid); } catch (_) {}
+            watchSession(curSid);
+            const modal = ensureModal();
+            if (modal.style.display !== 'flex') {
+              modal.style.display = 'flex';
+            }
+            if (window.mjVoiceCall && window.mjVoiceCall.playStatusTone) {
+              try { window.mjVoiceCall.playStatusTone('connect'); } catch (_) {}
+            }
+          }
+        }, () => {});
+    } catch (_) {}
+  }
+
+  function bootPublicLive() {
+    injectLauncher();
+    setTimeout(startIncomingCallWatcher, 1200);
+    setInterval(startIncomingCallWatcher, 5000);
+  }
+
+  if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', bootPublicLive);
+  else bootPublicLive();
 
     function setAudioRoute(mode) {
     if (!window.mjVoiceCall || !window.mjVoiceCall.setAudioOutput) return;
