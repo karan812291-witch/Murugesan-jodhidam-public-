@@ -535,11 +535,17 @@
         + '  <div style="font-size:10.5px;font-weight:700;color:#78716C;margin-top:9px;line-height:1.45;">🛡️ 100% பாதுகாப்பான நேரலை ஆலோசனை • ஆப் வழியாகப் பேசினால் மட்டுமே முழு பாதுகாப்பு</div>'
         + '</div>'
         + '<div id="mplLeakWarn" style="display:none;background:#FEF2F2;color:#B91C1C;padding:6px 10px;border-radius:8px;font-size:11.5px;font-weight:700;text-align:center;">🛡️ தனிப்பட்ட எண் / UPI பகிரக் கூடாது!</div>'
-        + '<div id="mplChatBox" style="min-height:130px;max-height:28dvh;overflow-y:auto;background:#fff;border:1px solid rgba(180,138,62,0.22);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:8px;"></div>'
-        + '<div style="display:flex;gap:7px;">'
-        + '  <input id="mplChatInp" type="text" placeholder="உங்கள் கேள்வியை எழுதுங்கள்..." style="flex:1;padding:10px 12px;border:1.5px solid #D6CFC2;border-radius:12px;font-size:13.5px;font-family:inherit;background:#FAF7F2;" />'
-        + '  <button type="button" onclick="mjPublicLive.sendChat()" style="padding:10px 14px;border:none;border-radius:12px;background:#3B0D19;color:#FDE68A;font-size:13px;font-weight:800;cursor:pointer;">அனுப்பு</button>'
-        + '</div>';
+        + '<details id="mplChatDrawer" style="margin-top:10px;background:#FFFFFF;border:1px solid rgba(180,138,62,0.24);border-radius:16px;padding:10px 12px;">'
+        + '  <summary style="font-size:12.5px;font-weight:800;color:#3B0D19;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;">'
+        + '    <span>💬 கேள்வி எழுதி அனுப்பு (Chat)</span>'
+        + '    <span style="font-size:11px;color:#8A6A2F;">திற ▾</span>'
+        + '  </summary>'
+        + '  <div id="mplChatBox" style="margin-top:10px;min-height:110px;max-height:26dvh;overflow-y:auto;background:#FAF7F2;border:1px solid #EAE3D5;border-radius:12px;padding:9px;display:flex;flex-direction:column;gap:7px;"></div>'
+        + '  <div style="display:flex;gap:7px;margin-top:8px;">'
+        + '    <input id="mplChatInp" type="text" placeholder="உங்கள் கேள்வியை எழுதுங்கள்..." style="flex:1;padding:9px 11px;border:1.5px solid #D6CFC2;border-radius:11px;font-size:13px;font-family:inherit;background:#FFFFFF;" />'
+        + '    <button type="button" onclick="mjPublicLive.sendChat()" style="padding:9px 14px;border:none;border-radius:11px;background:#3B0D19;color:#FDE68A;font-size:12.5px;font-weight:800;cursor:pointer;">அனுப்பு</button>'
+        + '  </div>'
+        + '</details>';
     }
 
     const box = document.getElementById('mplChatBox');
