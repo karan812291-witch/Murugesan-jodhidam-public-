@@ -42,6 +42,7 @@
   }
 
   function injectLauncher() {
+    return; // v4.2 Figma Clean UI: status is in clean Bottom Nav
     if (document.getElementById('mjPubLiveFab')) return;
     const btn = document.createElement('button');
     btn.id = 'mjPubLiveFab';
