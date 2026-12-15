@@ -1,4 +1,4 @@
-const MJ_CACHE_NAME = "murugesan-jodhidam-public-v4.2";
+const MJ_CACHE_NAME = "murugesan-jodhidam-public-v11.0";
 const MJ_PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -8,6 +8,9 @@ const MJ_PRECACHE_URLS = [
   "./manifest-master.json",
   "./icon-192.png",
   "./icon-512.png",
+  "./astrologer-dp.jpg",
+  "./webrtc-voice.js",
+  "./public-live-connect.js",
   "./icon-round-192.png",
   "./icon-round-512.png",
   "./screenshot-mobile.png",
@@ -159,6 +162,9 @@ self.addEventListener("notificationclick", function(event) {
       }
       if (clientList.length > 0) {
         const c = clientList[0];
+        if (d.openIncomingCall && typeof c.postMessage === "function") {
+          try { c.postMessage({ type: "MJ_OPEN_INCOMING_CALL", sid: d.sid || "" }); } catch (e) {}
+        }
         if (openOffer && typeof c.postMessage === "function") {
           try { c.postMessage({ type: "MJ_OPEN_OFFER_FROM_NOTIF" }); } catch (e) {}
         }

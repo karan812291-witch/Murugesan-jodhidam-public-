@@ -1348,7 +1348,7 @@
 
 
 <style id="mjStandalonePublicOnlyCss">
-  body > *:not(#mjRoleGateOverlay):not(#mjPublicAppShell):not(#toastContainer):not(#mjProSplash):not(#mjPubLiveFab):not(#mjPubLiveModal):not(#mjPubNotifBanner) {
+  body > *:not(#mjRoleGateOverlay):not(#mjPublicAppShell):not(#toastContainer):not(#mjProSplash):not(#mjPubLiveFab):not(#mjPubLiveModal):not(#mjPubNotifBanner):not(#mjPubIncomingCallScreen):not(#mjPubNotifPermPill) {
     display: none !important;
   }
   #mjRoleStepChoice, #mjRoleStepQuiz {
@@ -1469,6 +1469,15 @@
   }
   #mjPublicAppShell button[onclick*="mjPublicOpenConsultWhatsApp"]:active {
     transform: scale(0.97) !important;
+  }
+</style>
+<style id="mjPubMockupV11Css">
+  #mjPublicAppShell { background: #FAF6EE !important; }
+  #mjPublicAppShell .mj-pub-bottom-nav,
+  #mjPublicAppShell nav[class*="bottom"] {
+    background: rgba(255,253,249,0.96) !important;
+    border: 1px solid #EAE2D3 !important;
+    box-shadow: 0 10px 30px rgba(45,10,20,0.08) !important;
   }
 </style>
 </head>
@@ -29408,7 +29417,7 @@ const PAAMBU_PDF_EXACT_YEAR_META = {"2011":{"tamilYearName":"கர","gregorianS
       }
     })();
   </script>
-  <script src="./webrtc-voice.js?v=1.8"></script>
-  <script src="./public-live-connect.js?v=4.2"></script>
+  <script src="./webrtc-voice.js?v=11.0"></script>
+  <script src="./public-live-connect.js?v=11.0"></script>
 </body>
 </html>
