@@ -1,5 +1,5 @@
 /* ============================================================================
-   Murugesan Jodhidam Public App — Live Consultation Request & Auto-Connect (v2.0 CODE FREEZE)
+   Murugesan Jodhidam Public App — Live Consultation Request & Auto-Connect (v4.0 MURAIVAZHI-INSPIRED EXECUTIVE CODE FREEZE)
    Sends request to Master App -> Auto-opens HD Voice Call + Chat on Master Connect
    ============================================================================ */
 (function () {
@@ -46,7 +46,7 @@
     const btn = document.createElement('button');
     btn.id = 'mjPubLiveFab';
     btn.type = 'button';
-    btn.style.cssText = 'position:fixed;right:14px;bottom:18px;z-index:99950;display:inline-flex;align-items:center;gap:7px;padding:12px 16px;border-radius:999px;border:2px solid #FDE68A;background:linear-gradient(135deg,#047857 0%,#065F46 100%);color:#FFFFFF;font-family:"Noto Sans Tamil",sans-serif;font-size:13px;font-weight:800;box-shadow:0 12px 28px rgba(4,120,87,0.45);cursor:pointer;';
+    btn.style.cssText = 'position:fixed;right:14px;bottom:76px;z-index:200050;display:inline-flex;align-items:center;gap:7px;padding:12px 16px;border-radius:999px;border:2px solid #F59E0B;background:linear-gradient(135deg,#0B1120 0%,#1E1B4B 100%);color:#FFFFFF;font-family:"Noto Sans Tamil",sans-serif;font-size:13px;font-weight:800;box-shadow:0 12px 28px rgba(4,120,87,0.45);cursor:pointer;';
     btn.innerHTML = '📞 <span>நேரலை ஜோதிடர் அழைப்பு</span>';
     btn.onclick = openModal;
     document.body.appendChild(btn);
@@ -57,10 +57,10 @@
     if (m) return m;
     m = document.createElement('div');
     m.id = 'mjPubLiveModal';
-    m.style.cssText = 'position:fixed;inset:0;z-index:99985;background:rgba(15,23,42,0.78);display:none;align-items:flex-end;justify-content:center;font-family:"Noto Sans Tamil",sans-serif;';
+    m.style.cssText = 'position:fixed;inset:0;z-index:200100;background:rgba(15,23,42,0.78);display:none;align-items:flex-end;justify-content:center;font-family:"Noto Sans Tamil",sans-serif;';
     m.innerHTML = ''
       + '<div style="width:100%;max-width:540px;max-height:92dvh;background:#F6F3EC;border-radius:24px 24px 0 0;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,0.45);">'
-      + '  <div style="background:linear-gradient(135deg,#3D0611,#5C0B1B);color:#fff;padding:14px 16px;border-bottom:2px solid #F59E0B;display:flex;align-items:center;justify-content:space-between;gap:8px;">'
+      + '  <div style="background:linear-gradient(135deg,#0F172A,#1E1B4B);color:#fff;padding:14px 16px;border-bottom:2px solid #F59E0B;display:flex;align-items:center;justify-content:space-between;gap:8px;">'
       + '    <div><div id="mplTitle" style="font-size:15px;font-weight:800;">📞 நேரலை ஜோதிட ஆலோசனை</div><div id="mplSub" style="font-size:11px;color:#FDE68A;">முருகேசன் ஜோதிடம் • பாதுகாப்பான நேரடி அழைப்பு</div></div>'
       + '    <button type="button" onclick="mjPublicLive.closeModal()" style="background:rgba(255,255,255,0.18);border:none;color:#fff;width:34px;height:34px;border-radius:10px;font-size:18px;cursor:pointer;">×</button>'
       + '  </div>'
@@ -175,7 +175,12 @@
       + '  </div>'
       + '  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">'
       + '    <div><label style="display:block;font-size:11.5px;font-weight:800;margin-bottom:3px;color:#1E293B;">ஆலோசனை வகை</label><select id="mplMode" style="width:100%;box-sizing:border-box;padding:9px;border:1.5px solid #CBD5E1;border-radius:10px;font-size:12.5px;background:#fff;font-family:inherit;"><option value="live" selected>📞 நேரலை ஜோதிடர் அழைப்பு</option><option value="order">📋 முழு ஜாதக பலன் ஆர்டர்</option></select></div>'
-      + '    <div><label style="display:block;font-size:11.5px;font-weight:800;margin-bottom:3px;color:#1E293B;">அழைப்பு நேரம்</label><select id="mplMins" style="width:100%;box-sizing:border-box;padding:9px;border:1.5px solid #CBD5E1;border-radius:10px;font-size:12.5px;background:#fff;font-family:inherit;"><option value="10">10 நிமிடங்கள்</option><option value="15" selected>15 நிமிடங்கள்</option><option value="30">30 நிமிடங்கள்</option></select></div>'
+      + '    <div><label style="display:block;font-size:11.5px;font-weight:800;margin-bottom:3px;color:#1E293B;">அழைப்பு நேரம்</label><select id="mplMins" style="width:100%;padding:10px;border-radius:10px;border:1.5px solid #CBD5E1;font-size:13px;background:#fff;">'
+      + '<option value="15" data-slot="உடனடி அழைப்பு (ASAP)">⚡ உடனடி அழைப்பு (ASAP)</option>'
+      + '<option value="20" data-slot="காலை (9:00 – 12:00)">🌅 காலை (9:00 – 12:00)</option>'
+      + '<option value="20" data-slot="மதியம் (12:00 – 4:00)">☀️ மதியம் (12:00 – 4:00)</option>'
+      + '<option value="20" data-slot="மாலை (4:00 – 8:00)">🌆 மாலை (4:00 – 8:00)</option>'
+      + '</select></div>'
       + '  </div>'
       + '  <div><label style="display:block;font-size:11.5px;font-weight:800;margin-bottom:3px;color:#1E293B;">📌 தலைப்பு &amp; உங்கள் கேள்வி</label><textarea id="mplQ" rows="2" placeholder="எ.கா: திருமணம் / தொழில் / பரிகாரம்..." style="width:100%;box-sizing:border-box;padding:9px 10px;border:1.5px solid #CBD5E1;border-radius:10px;font-size:13px;font-family:inherit;">' + (defTopic ? defTopic + ' — ' : '') + '</textarea></div>'
       + '  <div style="background:#EFF6FF;border:1.5px dashed #60A5FA;border-radius:12px;padding:10px;">'
@@ -222,6 +227,7 @@
         lagnam: pf.lagnam || '',
         topic: pf.topic || 'முழு ஜாதக ஆலோசனை',
         requestedMinutes: mins,
+        preferredSlot: (document.getElementById('mplMins') && document.getElementById('mplMins').selectedOptions[0] ? document.getElementById('mplMins').selectedOptions[0].getAttribute('data-slot') || 'உடனடி அழைப்பு' : 'உடனடி அழைப்பு'),
         maxMinutes: mins,
         question: q,
         jathagamAttachment: pendingJathagamAtt || null,
@@ -250,9 +256,9 @@
       if (toast) toast.remove();
       toast = document.createElement('div');
       toast.id = 'mjPubNotifBanner';
-      toast.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:100050;width:calc(100% - 24px);max-width:440px;background:linear-gradient(135deg,#065F46,#047857);color:#FFFFFF;border:2px solid #FDE68A;border-radius:16px;padding:12px 14px;box-shadow:0 16px 38px rgba(0,0,0,0.4);font-family:"Noto Sans Tamil",sans-serif;display:flex;align-items:flex-start;gap:10px;';
+      toast.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:200200;width:calc(100% - 24px);max-width:440px;background:linear-gradient(135deg,#065F46,#047857);color:#FFFFFF;border:2px solid #FDE68A;border-radius:16px;padding:12px 14px;box-shadow:0 16px 38px rgba(0,0,0,0.4);font-family:"Noto Sans Tamil",sans-serif;display:flex;align-items:flex-start;gap:10px;';
       toast.innerHTML = ''
-        + '<img src="./icon-192.png?v=2.0" alt="Astro Murugesan" style="width:40px;height:40px;border-radius:10px;border:1.5px solid #FDE68A;flex-shrink:0;" />'
+        + '<img src="./icon-192.png?v=3.0" alt="Astro Murugesan" style="width:40px;height:40px;border-radius:10px;border:1.5px solid #FDE68A;flex-shrink:0;" />'
         + '<div style="flex:1;min-width:0;">'
         + '  <div style="font-size:13px;font-weight:900;color:#FDE68A;">🔔 ' + title + '</div>'
         + '  <div style="font-size:12.5px;font-weight:700;line-height:1.45;margin-top:2px;">' + msg + '</div>'
@@ -266,10 +272,10 @@
       if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
         if (navigator.serviceWorker && navigator.serviceWorker.ready) {
           navigator.serviceWorker.ready.then((reg) => {
-            if (reg && reg.showNotification) reg.showNotification(title, { body: msg, icon: './icon-192.png?v=2.0', tag: tagId || 'mj-pub' });
+            if (reg && reg.showNotification) reg.showNotification(title, { body: msg, icon: './icon-192.png?v=3.0', tag: tagId || 'mj-pub' });
           }).catch(() => {});
         } else {
-          new Notification(title, { body: msg, icon: './icon-192.png?v=2.0' });
+          new Notification(title, { body: msg, icon: './icon-192.png?v=3.0' });
         }
       }
     } catch (_) {}
@@ -316,9 +322,9 @@
       if (toast) toast.remove();
       toast = document.createElement('div');
       toast.id = 'mjPubNotifBanner';
-      toast.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:100050;width:calc(100% - 24px);max-width:440px;background:linear-gradient(135deg,#065F46,#047857);color:#FFFFFF;border:2px solid #FDE68A;border-radius:16px;padding:12px 14px;box-shadow:0 16px 38px rgba(0,0,0,0.4);font-family:"Noto Sans Tamil",sans-serif;display:flex;align-items:flex-start;gap:10px;';
+      toast.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:200200;width:calc(100% - 24px);max-width:440px;background:linear-gradient(135deg,#065F46,#047857);color:#FFFFFF;border:2px solid #FDE68A;border-radius:16px;padding:12px 14px;box-shadow:0 16px 38px rgba(0,0,0,0.4);font-family:"Noto Sans Tamil",sans-serif;display:flex;align-items:flex-start;gap:10px;';
       toast.innerHTML = ''
-        + '<img src="./icon-192.png?v=1.9.1" alt="Astro Murugesan" style="width:40px;height:40px;border-radius:10px;border:1.5px solid #FDE68A;flex-shrink:0;" />'
+        + '<img src="./icon-192.png?v=3.0" alt="Astro Murugesan" style="width:40px;height:40px;border-radius:10px;border:1.5px solid #FDE68A;flex-shrink:0;" />'
         + '<div style="flex:1;min-width:0;">'
         + '  <div style="font-size:13px;font-weight:900;color:#FDE68A;">🔔 ' + title + ' • ' + (sid || '') + '</div>'
         + '  <div style="font-size:12.5px;font-weight:700;line-height:1.45;margin-top:2px;">' + msg + '</div>'
@@ -338,18 +344,18 @@
               if (reg && reg.showNotification) {
                 reg.showNotification(title, {
                   body: msg,
-                  icon: './icon-192.png?v=1.9.1',
-                  badge: './icon-192.png?v=1.9.1',
+                  icon: './icon-192.png?v=3.0',
+                  badge: './icon-192.png?v=3.0',
                   tag: 'mj-pub-submitted-' + (sid || '1')
                 });
               } else {
-                new Notification(title, { body: msg, icon: './icon-192.png?v=1.9.1' });
+                new Notification(title, { body: msg, icon: './icon-192.png?v=3.0' });
               }
             }).catch(() => {
-              try { new Notification(title, { body: msg, icon: './icon-192.png?v=1.9.1' }); } catch (_) {}
+              try { new Notification(title, { body: msg, icon: './icon-192.png?v=3.0' }); } catch (_) {}
             });
           } else {
-            new Notification(title, { body: msg, icon: './icon-192.png?v=1.9.1' });
+            new Notification(title, { body: msg, icon: './icon-192.png?v=3.0' });
           }
         };
         if (Notification.permission === 'granted') {
