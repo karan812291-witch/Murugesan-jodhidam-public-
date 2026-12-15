@@ -652,11 +652,17 @@
       if (remoteAudio) remoteAudio.muted = false;
       if (localStream) localStream.getAudioTracks().forEach(t => { t.enabled = !muted; });
       playStatusTone('connect');
-      emit('connected', '🟢 குரல் அழைப்பு இணைக்கப்பட்டது — 🔴 அழைப்பு பதிவாகிறது (நேரம் தொடங்கியது)');
+      if (role === 'astrologer') {
+        emit('connected', '🟢 குரல் அழைப்பு இணைக்கப்பட்டது — 🔴 அழைப்பு பதிவாகிறது (நேரம் தொடங்கியது)');
+      } else {
+        emit('connected', '🟢 ஜோதிடருடன் குரல் அழைப்பு இணைக்கப்பட்டது — இப்போது பேசலாம்');
+      }
       pushCallEvent(
         docRef,
         'connected',
-        '🟢 இருவரும் குரல் அழைப்பில் இணைந்தனர்! (🔴 AI பதிவு அறிவிப்பு முடிந்து பேச்சு நேரம் தொடங்கியது)',
+        role === 'astrologer'
+          ? '🟢 இருவரும் குரல் அழைப்பில் இணைந்தனர்! (🔴 ஜோதிடர் தரப்பு பதிவு தொடங்கியது)'
+          : '🟢 குரல் அழைப்பு இணைக்கப்பட்டது — ஆலோசனை தொடங்கியது',
         { by: role, connectedAtMs: Date.now() }
       );
     };
@@ -664,12 +670,12 @@
     const markLiveConnected = () => {
       if (liveConnectedFlag || activeSid !== sid) return;
       liveConnectedFlag = true;
-      if (noticePlayedForSid !== sid) {
+      // Play Call Recording voice announcement STRICTLY for Astrologer only (never scare Customer)
+      if (role === 'astrologer' && noticePlayedForSid !== sid) {
         noticePlayedForSid = sid;
-        // Hold live conversation audio briefly while professional AI Call Recording announcement plays
         if (remoteAudio) remoteAudio.muted = true;
         if (localStream) localStream.getAudioTracks().forEach(t => { t.enabled = false; });
-        emit('announcing', '🎙️ AI அறிவிப்பு: இந்த அழைப்பு பதிவு செய்யப்படுகிறது...');
+        emit('announcing', '🎙️ AI அறிவிப்பு (ஜோதிடருக்கு மட்டும்): இந்த அழைப்பு பதிவு செய்யப்படுகிறது...');
         playRecordingNotice(() => {
           finalizeLiveConnected();
         });

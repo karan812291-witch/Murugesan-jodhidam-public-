@@ -482,7 +482,7 @@
     if (!document.getElementById('mplChatBox')) {
       body.innerHTML = ''
         + '<div style="background:#ECFDF5;border:1.5px solid #A7F3D0;border-radius:14px;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">'
-        + '  <div style="background:#FFFBEB;border:1.5px solid #F59E0B;border-radius:11px;padding:8px 10px;margin-bottom:8px;font-size:11.5px;font-weight:700;color:#92400E;line-height:1.5;">🔒 பாதுகாப்புக்காக இந்த அழைப்பு பதிவு செய்யப்படுகிறது • ⚠️ ஜோதிடருக்குத் தனிப்பட்ட முறையில் GPay/பணம் அனுப்ப வேண்டாம் — ஆப் வழியாகப் பேசினால் மட்டுமே 100% பணப் பாதுகாப்பு.</div>'
+        + '  <div style="background:#FFFBEB;border:1.5px solid #F59E0B;border-radius:11px;padding:8px 10px;margin-bottom:8px;font-size:11.5px;font-weight:700;color:#92400E;line-height:1.5;">🛡️ 100% நம்பகமான ஆலோசனை • ஜோதிடருக்குத் தனிப்பட்ட முறையில் GPay/பணம் அனுப்ப வேண்டாம் — ஆப் வழியாகப் பேசினால் மட்டுமே முழு பாதுகாப்பு.</div>'
       + '  <div id="mplVoiceState" style="font-size:12.5px;font-weight:800;color:#065F46;">📞 ஜோதிடர் தயார் — குரல் அழைப்பில் இணையவும்</div>'
         + '  <div style="display:flex;gap:6px;">'
         + '    <button type="button" id="mplMuteBtn" onclick="mjPublicLive.toggleMute()" style="display:none;padding:7px 10px;border-radius:9px;border:1px solid #047857;background:#fff;color:#047857;font-size:12px;font-weight:800;cursor:pointer;">🎤 Mic: ON</button>'
