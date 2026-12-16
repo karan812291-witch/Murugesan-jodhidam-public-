@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mj-public-v17.0';
+const CACHE_NAME = 'mj-public-v18.0';
 self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
