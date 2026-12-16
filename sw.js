@@ -1,4 +1,4 @@
-const MJ_CACHE_NAME = "astro-murugesan-public-react-v14.0";
+const MJ_CACHE_NAME = "astro-murugesan-public-react-v14.2";
 const CORE_URLS = [
   "./",
   "./index.html",
