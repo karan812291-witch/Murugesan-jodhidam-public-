@@ -1,9 +1,13 @@
-const CACHE_NAME = 'mj-public-v18.3';
+const CACHE_NAME = 'mj-public-v18.4';
 const PRECACHE_URLS = [
   './',
   './index.html',
-  './astrologer-dp.jpg',
-  './assets/poster-studio-v18.3.js?v=18.3',
+  './astrologer-dp.jpg?v=18.4',
+  './icon-192.png?v=18.4',
+  './icon-512.png?v=18.4',
+  './icon-round-192.png?v=18.4',
+  './icon-round-512.png?v=18.4',
+  './assets/poster-studio-v18.3.js?v=18.4',
   './assets/art/rasi_01_mesham.jpg?v=18.3',
   './assets/art/rasi_02_rishabam.jpg?v=18.3',
   './assets/art/rasi_03_mithunam.jpg?v=18.3',

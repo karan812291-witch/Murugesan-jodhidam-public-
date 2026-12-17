@@ -1,5 +1,5 @@
 /* ============================================================================
-   Murugesan Jodhidam Public App — v18.3 Color-Sketch Viral Poster Studio Pro
+   Murugesan Jodhidam Public App — v18.4 Color-Sketch Viral Poster Studio Pro
    - 100% Locked Non-Editable Viral WhatsApp Status Posters (7418609681)
    - Watercolor & Ink Color-Sketch Artworks (7 Weekday Temples + 12 Rasi Medallions)
    - 100% Authentic Realtime Kovil Vishesham (Tier 1 API + Tier 2 Verified Weekday Fallback)
@@ -410,7 +410,7 @@
 
     const [templeIm, logoIm] = await Promise.all([
       loadImage(TEMPLE_ART_BY_DAY[istInfo.dayIdx] || TEMPLE_ART_BY_DAY[0]),
-      loadImage('./astrologer-dp.jpg')
+      loadImage('./astrologer-dp.jpg?v=18.4')
     ]);
 
     // Royal Maroon background gradient
@@ -586,7 +586,7 @@
 
     const [bannerIm, logoIm, ...rasiIms] = await Promise.all([
       loadImage(TEMPLE_ART_BY_DAY[istInfo.dayIdx] || TEMPLE_ART_BY_DAY[0]),
-      loadImage('./astrologer-dp.jpg'),
+      loadImage('./astrologer-dp.jpg?v=18.4'),
       ...RASI_LIST.map((r) => loadImage(r.art))
     ]);
 
@@ -724,8 +724,8 @@
       : '🪔 இன்றைய கோவில் விசேஷம் & 12 ராசி பலன் தயார்!';
     const opts = {
       body: `${ist.displayTa} (${ist.dayTa}) — வாட்ஸ்அப் ஸ்டேட்டஸ் பகிர தட்டவும் • முருகேசன் ஜோதிடம்`,
-      icon: './astrologer-dp.jpg',
-      badge: './icon-192.png',
+      icon: './astrologer-dp.jpg?v=18.4',
+      badge: './icon-192.png?v=18.4',
       tag: isTest ? 'mj-poster-test' : 'mj-poster-daily-' + ist.isoDate,
       renotify: true,
       data: { url: './?posters=1', openPosters: true }
